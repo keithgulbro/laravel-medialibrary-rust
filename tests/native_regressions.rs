@@ -169,13 +169,16 @@ async fn saving_a_changed_owner_returns_invalid_input_without_modifying_media(
 async fn invisible_characters_are_removed_from_new_file_names(
     _app: Application,
 ) -> laravel::Result<()> {
-    let _files = storage::fake("public")?;
+    let files = storage::fake("public")?;
     let library = MediaLibrary::new();
     let owner = ModelRef::new("article", 7);
     for (input, stored) in [
         ("photo\u{202E}gpj.txt", "photogpj.txt"),
         ("in\u{200B}voice\u{FEFF}.txt", "invoice.txt"),
         ("notes\u{7}.txt", "notes.txt"),
+        ("private\u{E000}\u{0378}.txt", "private.txt"),
+        ("nul\0\t\n.txt", "nul.txt"),
+        ("café-日本語-📷.txt", "café-日本語-📷.txt"),
         ("my notes #1.txt", "my notes #1.txt"),
     ] {
         let media = library
@@ -190,6 +193,27 @@ async fn invisible_characters_are_removed_from_new_file_names(
             media.original_path
         );
         assert_eq!(library.find(media.id).await?.file_name, stored);
+        files
+            .assert_contents(&media.original_path, "contents")
+            .await;
+    }
+    for input in ["\u{202E}\0", ".\u{200B}.", "..\u{200B}/bad.txt"] {
+        let error = library
+            .add_media_from_string(&owner, "contents")
+            .using_file_name(input)
+            .to_media_collection("documents", None)
+            .await
+            .unwrap_err();
+        assert!(matches!(error, Error::Invalid(_)), "{input:?}: {error}");
+    }
+    for input in ["shell.p\u{200B}hp", "shell.p\u{202E}hp.txt"] {
+        let error = library
+            .add_media_from_string(&owner, "contents")
+            .using_file_name(input)
+            .to_media_collection("documents", None)
+            .await
+            .unwrap_err();
+        assert!(matches!(error, Error::Rejected(_)), "{input:?}: {error}");
     }
     Ok(())
 }
@@ -538,7 +562,8 @@ fn invalid_environment_values_fail_native_startup() {
 
 struct CustomNames;
 impl FileNamer for CustomNames {
-    fn original_file_name(&self, _name: &str) -> String {
+    fn original_file_name(&self, name: &str) -> String {
+        assert_eq!(name, "source.png");
         "renamed.png".into()
     }
     fn conversion_file_name(&self, _media: &Media, conversion: &str, extension: &str) -> String {
@@ -575,7 +600,7 @@ async fn naming_hooks_and_typed_events_include_conversion_details(
     );
     let owner = ModelRef::new("article", 9);
     let media = library
-        .add_media_from_bytes(&owner, "source.png", support::image())
+        .add_media_from_bytes(&owner, "source\u{202E}.png", support::image())
         .to_media_collection("photos", None)
         .await?;
     assert_eq!(media.file_name, "renamed.png");
