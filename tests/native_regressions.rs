@@ -177,7 +177,7 @@ async fn invisible_characters_are_removed_from_new_file_names(
         ("in\u{200B}voice\u{FEFF}.txt", "invoice.txt"),
         ("notes\u{7}.txt", "notes.txt"),
         ("private\u{E000}\u{0378}.txt", "private.txt"),
-        ("nul\0\t\n.txt", "nul.txt"),
+        ("control\0\t\n.txt", "control.txt"),
         ("café-日本語-📷.txt", "café-日本語-📷.txt"),
         ("my notes #1.txt", "my notes #1.txt"),
     ] {
