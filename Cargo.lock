@@ -4513,7 +4513,7 @@ dependencies = [
 
 [[package]]
 name = "spatie-laravel-medialibrary"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "aws-sdk-s3",
  "base64 0.23.1",
@@ -4522,6 +4522,7 @@ dependencies = [
  "futures-util",
  "image",
  "laravel-rust",
+ "regex",
  "reqwest 0.12.28",
  "serde",
  "serde_json",

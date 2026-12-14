@@ -2,7 +2,10 @@
 
 All notable changes to `spatie-laravel-medialibrary` will be documented in this file.
 
-## Unreleased
+## 0.1.9 - 2026-12-14
+
+- Remove invisible Unicode characters (`\p{C}`), such as right-to-left overrides and zero-width spaces, from the file names of new originals, as PHP's default sanitizer does. Before, `photo\u{202E}gpj.txt` was stored as is and displayed as `phototxt.jpg`.
+- Thanks to Ali Qassim (@AliQassim2) for #38.
 
 ## 0.1.8 - 2026-12-09
 
